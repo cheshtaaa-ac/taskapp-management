@@ -1,16 +1,9 @@
-
 <h3>Sign in</h3>
-
 <div class="text-danger" asp-validation-summary="All"></div>
-
 <form method="post" asp-action="Login" class="col-md-4">
-    <input name="email" type="email"
-           class="form-control mb-2" placeholder="Email" required>
-
-    <input name="password" type="password"
-           class="form-control mb-2" placeholder="Password" required>
-
+    <input name="email" type="email" class="form-control mb-2" placeholder="Email" required>
+    <input name="password" type="password" class="form-control mb-3" placeholder="Password" required>
     <button class="btn btn-primary">Sign in</button>
+    <a asp-action="Forgot" class="ms-2">Forgot password?</a>
 </form>
-
-<a asp-action="Forgot" class="ms-2">Forgot password?</a>
+<p class="mt-4 mb-0 small text-muted">New here? <a asp-action="Register">Register your company</a></p>
