@@ -1,0 +1,39 @@
+@model WorkTask
+@{ var late = Model.Due < DateTime.UtcNow.Date && Model.Status != "Done"; }
+<div class="page-head">
+    <h3>@Model.Title</h3>
+    <div class="d-flex gap-2">
+        <span class="tag pr-@Model.Priority">@Model.Priority priority</span>
+        <span class="tag st-@Model.Status">@Model.Status.Label()</span>
+    </div>
+</div>
+<div class="panel">
+    @if (!string.IsNullOrWhiteSpace(Model.Details))
+    {
+        <p>@Model.Details</p>
+    }
+    <dl class="meta">
+        <dt>Assigned to</dt><dd>@Model.Assignee?.FullName</dd>
+        <dt>Created by</dt><dd>@Model.Creator?.FullName</dd>
+        <dt>Due date</dt>
+        <dd>@Model.Due.ToString("dd MMM yyyy") @if (late) { <span class="late ms-1">Overdue</span> }</dd>
+    </dl>
+</div>
+<div class="panel">
+    <form method="post" asp-action="Status" asp-route-id="@Model.Id" class="d-flex gap-2 flex-wrap">
+        <select name="status" class="form-select w-auto">
+            @foreach (var s in new[] { "Todo", "InProgress", "InReview", "Done" })
+            {
+                <option value="@s" selected="@(s == Model.Status)">@s.Label()</option>
+            }
+        </select>
+        <button class="btn btn-primary">Update status</button>
+    </form>
+</div>
+<div class="d-flex gap-2">
+    @if ((bool)ViewBag.CanEdit)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Edit / reassign</a>
+    }
+    <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+</div>

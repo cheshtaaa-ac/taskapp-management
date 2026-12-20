@@ -1,0 +1,16 @@
+﻿@model List<Card>
+<div class="page-head">
+    <div>
+        <h3 class="mb-1">Dashboard</h3>
+        <div class="text-muted small">A summary of the tasks you can see</div>
+    </div>
+</div>
+<div class="stats">
+    @foreach (var c in Model)
+    {
+        <a class="stat s-@c.View" asp-controller="Tasks" asp-action="Index" asp-route-view="@c.View">
+            <div class="n">@c.N</div>
+            <div class="l">@c.Title</div>
+        </a>
+    }
+</div>
