@@ -1,0 +1,57 @@
+﻿@{
+    var authed = User.Identity?.IsAuthenticated == true;
+    var ctl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var role = new[] { "Admin", "Manager", "TeamLead", "Employee" }.FirstOrDefault(User.IsInRole);
+    string Active(string c) => ctl == c ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskApp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (authed)
+{
+    <header class="topbar">
+        <button class="menu-btn" onclick="toggleNav()" aria-label="Open menu">&#9776;</button>
+        <span>TaskApp</span>
+    </header>
+    <aside class="sidebar">
+        <div class="brand">TaskApp</div>
+        <nav>
+            <a class="@Active("Home")" asp-controller="Home" asp-action="Index">Dashboard</a>
+            <a class="@Active("Tasks")" asp-controller="Tasks" asp-action="Index">Tasks</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="@Active("Employees")" asp-controller="Employees" asp-action="Index">Employees</a>
+            }
+        </nav>
+        <div class="user">
+            <div>@User.Identity!.Name</div>
+            <div class="role">@role?.Label()</div>
+            <form asp-controller="Account" asp-action="Logout" method="post"><button>Sign out</button></form>
+        </div>
+    </aside>
+    <div class="scrim" onclick="toggleNav()"></div>
+    <main class="content">@RenderBody()</main>
+}
+else
+{
+    <main class="guest">
+        <div class="guest-box">
+            <div class="brand">TaskApp</div>
+            @RenderBody()
+        </div>
+    </main>
+}
+<script>function toggleNav() { document.body.classList.toggle('nav-open'); }</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
