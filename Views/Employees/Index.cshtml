@@ -1,0 +1,30 @@
+@model List<EmpRow>
+<div class="page-head">
+    <h3>Employees</h3>
+    <a asp-action="Create" class="btn btn-primary">Add employee</a>
+</div>
+<div class="table-responsive">
+    <table class="table">
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Team</th><th>Reports to</th><th>Status</th><th></th></tr>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td class="name">@e.Name</td>
+                <td>@e.Email</td>
+                <td>@e.Role.Label()</td>
+                <td>@e.Dept</td>
+                <td>@e.Manager</td>
+                <td><span class="tag @(e.Active ? "st-Done" : "st-Todo")">@(e.Active ? "Active" : "Inactive")</span></td>
+                <td class="text-end text-nowrap">
+                    @if (e.Active && e.Role != "Admin")
+                    {
+                        <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form asp-action="Deactivate" asp-route-id="@e.Id" method="post" class="d-inline" onsubmit="return confirm('Deactivate this employee?')">
+                            <button class="btn btn-sm btn-outline-danger">Deactivate</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </table>
+</div>
