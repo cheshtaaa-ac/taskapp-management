@@ -1,0 +1,15 @@
+
+<h3>Set a new password</h3>
+
+<div class="text-danger" asp-validation-summary="All"></div>
+
+<form method="post" asp-action="Reset" class="col-md-4">
+    <input type="hidden" name="email" value="@ViewBag.Email">
+    <input type="hidden" name="token" value="@ViewBag.Token">
+
+    <input name="password" type="password"
+           class="form-control mb-2"
+           placeholder="New password" required>
+
+    <button class="btn btn-primary">Reset password</button>
+</form>
