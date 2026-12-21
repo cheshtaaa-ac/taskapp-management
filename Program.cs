@@ -19,6 +19,7 @@ app.Services.AddDbContext<Db>(o =>
     else o.UseNpgsql(ToNpgsql(pg));
 });
 app.Services.AddIdentity<AppUser, IdentityRole>().AddEntityFrameworkStores<Db>().AddDefaultTokenProviders();
+app.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
 app.Services.ConfigureApplicationCookie(o => o.LoginPath = "/Account/Login");
 app.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 app.Services.AddSession();

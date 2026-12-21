@@ -113,7 +113,7 @@ public class TasksController(Db db, UserManager<AppUser> um, Hierarchy h) : Cont
         var t = await Find(id);
 
        if (t == null) return NotFound();
-       if (t.AssigneeId != me.Id) return StatusCode(403);
+       if (t.AssigneeId != me.Id && !CanManage(t)) return StatusCode(403);
        if (!Statuses.Contains(status)) return BadRequest();
 
        t.Status = status; 

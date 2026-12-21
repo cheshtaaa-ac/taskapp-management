@@ -68,6 +68,7 @@ public class EmployeesController(Db db, UserManager<AppUser> um, Hierarchy h) : 
         await um.RemoveFromRolesAsync(u, await um.GetRolesAsync(u));
         await um.AddToRoleAsync(u, role);
         await um.UpdateAsync(u);
+        await um.UpdateSecurityStampAsync(u);
         return RedirectToAction("Index");
     }
 
@@ -79,6 +80,7 @@ public class EmployeesController(Db db, UserManager<AppUser> um, Hierarchy h) : 
         await db.Users.Where(x => x.ManagerId == id).ExecuteUpdateAsync(s => s.SetProperty(x => x.ManagerId, u.ManagerId));
         u.Active = false;
         await um.UpdateAsync(u);
+        await um.UpdateSecurityStampAsync(u);
         return RedirectToAction("Index");
     }
 
