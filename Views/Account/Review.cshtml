@@ -9,7 +9,10 @@
         <tr><th>Trade name</th><td>@Model.TradeName</td></tr>
         <tr><th>Status</th><td>@Model.Status</td></tr>
         <tr><th>Address</th><td>@Model.Address</td></tr>
-        <tr><th>Source</th><td>@Model.Source</td></tr>
+        <tr><th>Registration date</th><td>@Model.RegistrationDate</td></tr>
+        <tr><th>Constitution</th><td>@Model.Constitution</td></tr>
+        <tr><th>Source</th><td class="text-break">@Model.Source</td></tr>
+        <tr><th>Fetched at (UTC)</th><td>@Model.FetchedAt.ToString("dd MMM yyyy HH:mm")</td></tr>
     </table>
 </div>
 <form method="post" asp-action="Confirm" class="col-md-5">

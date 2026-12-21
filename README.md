@@ -125,9 +125,13 @@ Production notes:
 
 These accounts contain demo data only.
 
-## Current status of the GST lookup
+## GST lookup
 
-The registration flow validates the GSTIN format, rejects duplicates, shows a review screen and stores the lookup source and timestamp. The lookup itself sits behind the `IGstLookup` interface. This build uses a development provider (`DevGst`) whose results are labelled `DEV-MOCK`; they are not taxpayer data from the GST portal. The live provider is added by implementing `IGstLookup` and changing one registration line in `Program.cs`.
+The user enters a GSTIN. The server opens the official Search Taxpayer page in headless Chromium (Playwright), shows the portal's CAPTCHA image, and submits what the user types. The details are read from the result page, held in the server session, and saved only after the owner confirms. The source URL, a SHA-256 of the result page text and the fetch time are stored with the company. The CAPTCHA is never solved, stored or logged.
+
+First-time local setup: `dotnet build`, then `dotnet run -- install-browser`.
+
+Limitations: this automates the public portal page and is not an official API, so it can break if the page changes. At most 2 lookups run at once, sessions last 5 minutes, and the app must run as a single instance.
 
 ## Known limitations
 

@@ -7,6 +7,10 @@ using TaskApp.Services;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
+if (args.Contains("install-browser"))
+    Environment.Exit(Microsoft.Playwright.Program.Main(
+        args.Contains("--with-deps") ? ["install", "--with-deps", "chromium"] : ["install", "chromium"]));
+
 var app = WebApplication.CreateBuilder(args);
 var pg = app.Configuration.GetConnectionString("Pg");
 app.Services.AddDbContext<Db>(o =>
@@ -18,7 +22,7 @@ app.Services.AddIdentity<AppUser, IdentityRole>().AddEntityFrameworkStores<Db>()
 app.Services.ConfigureApplicationCookie(o => o.LoginPath = "/Account/Login");
 app.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 app.Services.AddSession();
-app.Services.AddScoped<IGstLookup, DevGst>();
+app.Services.AddSingleton<IGstLookup, GstPortal>();
 app.Services.AddScoped<Hierarchy>();
 app.Services.AddScoped<Mailer>();
 

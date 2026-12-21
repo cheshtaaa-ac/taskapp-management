@@ -1,14 +1,9 @@
-
 <h3>Register your company</h3>
 
 <div class="text-danger" asp-validation-summary="All"></div>
 
 <form method="post" asp-action="Lookup" class="col-md-5">
-    <input name="gstin" class="form-control mb-2"
-           placeholder="GSTIN" maxlength="15" required>
-
-    <input name="captcha" class="form-control mb-2"
-           placeholder="CAPTCHA" required>
-
-    <button class="btn btn-primary">Fetch details</button>
+    <input name="gstin" class="form-control mb-2" placeholder="GSTIN" maxlength="15" required>
+    <button class="btn btn-primary">Verify GSTIN</button>
+    <p class="text-muted mt-2">This opens the official GST portal and can take up to a minute.</p>
 </form>

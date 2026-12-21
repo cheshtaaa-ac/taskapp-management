@@ -22,9 +22,10 @@ public class AccountController(
     public IActionResult Register() => View();
 
     [HttpPost]
-    public async Task<IActionResult> Lookup(string gstin, string captcha)
+    public async Task<IActionResult> Lookup(string? gstin)
     {
-        gstin = gstin.Trim().ToUpper();
+        gstin = (gstin ?? "").Trim().ToUpperInvariant();
+        await ClearLookup();
 
         if (!Fmt.IsMatch(gstin))
             return Fail("Invalid GSTIN format");
@@ -34,14 +35,56 @@ public class AccountController(
 
         try
         {
-            var info = await gst.Lookup(gstin, captcha);
-            HttpContext.Session.SetString("gst", JsonSerializer.Serialize(info));
-            return View("Review", info);
+            var step = await gst.Start(gstin);
+            HttpContext.Session.SetString("lookup", step.Id);
+            return View("Captcha", step);
         }
         catch (GstException e)
         {
             return Fail(e.Message);
         }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Captcha(string? captcha)
+    {
+        var id = HttpContext.Session.GetString("lookup");
+
+        if (id == null)
+            return RedirectToAction("Register");
+
+        try
+        {
+            var step = await gst.Submit(id, (captcha ?? "").Trim());
+
+            if (step.Info == null)
+            {
+                ModelState.AddModelError("", "Wrong CAPTCHA. Please type the new one.");
+                return View("Captcha", step);
+            }
+
+            HttpContext.Session.SetString("gst", JsonSerializer.Serialize(step.Info));
+            return View("Review", step.Info);
+        }
+        catch (GstException e)
+        {
+            return Fail(e.Message);
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Cancel()
+    {
+        await ClearLookup();
+        return RedirectToAction("Register");
+    }
+
+    async Task ClearLookup()
+    {
+        var id = HttpContext.Session.GetString("lookup");
+        if (id != null) await gst.Close(id);
+        HttpContext.Session.Remove("lookup");
+        HttpContext.Session.Remove("gst");
     }
 
     [HttpPost]
@@ -54,6 +97,9 @@ public class AccountController(
 
         var g = JsonSerializer.Deserialize<GstInfo>(json)!;
 
+        if (await db.Companies.AnyAsync(c => c.Gstin == g.Gstin))
+            return Fail("This company is already registered");
+
         var company = new Company
         {
             Gstin = g.Gstin,
@@ -62,7 +108,7 @@ public class AccountController(
             Status = g.Status,
             Address = g.Address,
             FetchSource = g.Source,
-            FetchedAt = DateTime.UtcNow
+            FetchedAt = g.FetchedAt
         };
 
         var user = new AppUser
@@ -112,7 +158,6 @@ public class AccountController(
         return RedirectToAction("Login");
     }
 
-    // Forgot password
     public IActionResult Forgot() => View();
 
     [HttpPost]
@@ -139,7 +184,6 @@ public class AccountController(
         return View("Sent");
     }
 
-    // Open reset link
     public IActionResult Reset(string email, string token)
     {
         ViewBag.Email = email;
@@ -147,7 +191,6 @@ public class AccountController(
         return View();
     }
 
-    // Save new password
     [HttpPost]
     public async Task<IActionResult> Reset(
         string email, string token, string password)
