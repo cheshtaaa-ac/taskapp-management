@@ -109,7 +109,7 @@ public class GstPortal(ILogger<GstPortal> log) : IGstLookup, IAsyncDisposable
                     if (new RegExp(p.wrong, 'i').test(text) && (p.first || (img && img.getAttribute('src') !== p.oldSrc))) return 'wrong';
                     return false;
                 }", new { gstin = s.Gstin, missing = Missing, wrong = Wrong, image = Image, oldSrc, first = s.Attempts == 1 },
-                    new() { Timeout = 45000, PollingInterval = 500 });
+                    new() { Timeout = 90000, PollingInterval = 500 });
 
                 outcome = await handle.JsonValueAsync<string>();
             }
